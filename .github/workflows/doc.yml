@@ -1,3 +1,4 @@
+---
 name: doc
 
 on:
@@ -21,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Installs the toolchain pinned in rust-toolchain.toml (1.100.1).
+      # Installs the toolchain pinned in rust-toolchain.toml
       - uses: actions-rust-lang/setup-rust-toolchain@v2
 
       - name: Run cargo doc
@@ -29,24 +30,11 @@ jobs:
 
       # `cargo doc` does not generate a root index.html for a single crate,
       # so add a redirect to the crate's documentation page.
+      # https://dev.to/deciduously/prepare-your-rust-api-docs-for-github-pages-2n5i
       - name: Add root redirect to crate docs
-        run: |
-          cat > target/doc/index.html <<'EOF'
-          <!doctype html>
-          <html lang="en">
-          <head>
-          <meta charset="utf-8">
-          <title>macro_util documentation</title>
-          <meta http-equiv="refresh" content="0; url=macro_util/index.html">
-          </head>
-          <body>
-          <p>Redirecting to <a href="macro_util/index.html">the macro_util documentation</a>...</p>
-          </body>
-          </html>
-          EOF
+        run: echo "<meta http-equiv=\"refresh\" content=\"0; url=macro_util\">" > target/doc/index.html
 
       - uses: actions/configure-pages@v6
-
       - uses: actions/upload-pages-artifact@v5
         with:
           path: target/doc

@@ -1,3 +1,4 @@
+---
 name: tests
 
 on: pull_request
@@ -18,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Installs the toolchain pinned in rust-toolchain.toml (1.100.1).
+      # Installs the toolchain pinned in rust-toolchain.toml.
       - uses: actions-rust-lang/setup-rust-toolchain@v2
 
       # Note: bolero fuzz tests (`cargo bolero test`) are intentionally out of
