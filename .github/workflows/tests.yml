@@ -22,7 +22,5 @@ jobs:
       # Installs the toolchain pinned in rust-toolchain.toml.
       - uses: actions-rust-lang/setup-rust-toolchain@v2
 
-      # Note: bolero fuzz tests (`cargo bolero test`) are intentionally out of
-      # scope for CI and are not run here.
       - name: Run cargo test
         run: cargo test
