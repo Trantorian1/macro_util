@@ -5,6 +5,10 @@
 
     rust-overlay.url = "github:oxalica/rust-overlay";
     rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
+
+    opencode-sandbox.url = "github:OpencodeSandbox/opencode-sandbox?ref=feat/opencodev2";
+    opencode-sandbox.inputs.nixpkgs.follows = "nixpkgs";
+    opencode-sandbox.inputs.nixlib.follows = "nixlib";
   };
 
   outputs = {nixlib, ...} @ inputs:
@@ -23,18 +27,42 @@
 
       perSystem = {
         self',
+        opencode-sandbox',
         pkgs,
         lib,
         libpkgs,
         ...
       }: {
-        devShells = {
-          default = with pkgs;
-            mkShell {
-              packages = [
-                (rust-bin.fromRustupToolchainFile ./rust-toolchain.toml)
-              ];
+        formatter = pkgs.alejandra;
+
+        packages = {
+          sandbox = opencode-sandbox'.packages.sandbox.override {
+            opencode-sandbox = {
+              git.remote.url = "https://github.com/Trantorian1/macro_util";
+              git.shutdown.pushOnExit = false;
+              git.withLocalChanges = true;
+
+              limits.mem = 32768;
+              limits.vcpu = 8;
+
+              forwardPorts = [8888];
+              env.extend = [self'.packages.devenv];
+              opencode.config.mountHomeConfig = true;
             };
+          };
+
+          devenv = libpkgs.mkEnv {
+            packages = with pkgs; [
+              (rust-bin.fromRustupToolchainFile ./rust-toolchain.toml)
+              self'.formatter
+            ];
+          };
+        };
+
+        devShells = {
+          default = pkgs.mkShell {
+            packages = [self'.packages.devenv];
+          };
         };
       };
     });

@@ -1,8 +1,13 @@
 # Nix
 
 /result
+nix-store-overlay.img
+.sandbox
 
+# Secrets
 
-# Added by cargo
+.env
+
+# Cargo
 
 /target
